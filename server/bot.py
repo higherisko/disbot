@@ -1,0 +1,32 @@
+import dotenv
+import os
+import asyncio
+from pathlib import Path
+
+import shared.communication as comms
+
+import discord
+from discord.ext import commands, tasks
+
+dotenv.load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+
+class myClient(commands.Bot):
+    def __init__(self):
+        super().__init__(command_prefix="!", intents=discord.Intents.all())
+        self.serverConnected = False
+    
+    async def handle_tcp(self, message: str) -> int:
+        match message:
+            case "ping":
+                return 0
+        return 404
+    
+    async def setup_hook(self):
+        self.tcp_server = comms.Server(os.getenv("RPI_IP"), os.getenv("PORT"), self.handle_tcp)
+        await self.tcp_server.start_server()
+        await self.tree.sync()
+        await self.tcp_server.tcp_send("online")
+
+client = myClient()
+
+client.run(os.getenv("BOT_TOKEN"))
