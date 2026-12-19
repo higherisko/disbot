@@ -35,7 +35,7 @@ class myClient(commands.Bot):
             return
 
         print("Pinging")
-        if await self.tcp_server.tcp_send("ping", 10)==0:
+        if await self.tcp_server.tcp_send("ping", 10) == 0:
             return
 
         self.serverConnected = False

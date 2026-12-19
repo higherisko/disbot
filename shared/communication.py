@@ -28,6 +28,7 @@ class Server():
 
             return reply.split("&&")[1]
         except asyncio.TimeoutError:
+            print("Timeout")
             return -1
         except Exception as e:
             print(e)
