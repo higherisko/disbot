@@ -48,7 +48,6 @@ class myClient(commands.Bot):
     async def setup_hook(self):
         self.tcp_server = comms.Server(os.getenv("SERVER_IP"), os.getenv("PORT"), self.handle_tcp)
         await self.tcp_server.start_server()
-        await self.tree.sync()
         self.server_ping.start()
 
 client = myClient()

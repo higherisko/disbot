@@ -24,8 +24,10 @@ class myClient(commands.Bot):
     async def setup_hook(self):
         self.tcp_server = comms.Server(os.getenv("RPI_IP"), os.getenv("PORT"), self.handle_tcp)
         await self.tcp_server.start_server()
-        await self.tree.sync()
         await self.tcp_server.tcp_send("online")
+
+    async def on_close(self):
+        await self.tcp_server.tcp_send("offline")
 
 client = myClient()
 
