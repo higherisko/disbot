@@ -26,7 +26,7 @@ class Server():
                 reply = data.decode().strip()
                 count -= 1
 
-            return reply.split("&&")[1]
+            return int(reply.split("&&")[1])
         except asyncio.TimeoutError:
             print("Timeout")
             return -1
