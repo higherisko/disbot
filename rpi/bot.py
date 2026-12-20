@@ -57,6 +57,9 @@ class myClient(commands.Bot):
         await self.tcp_server.start_server()
         self.server_ping.start()
 
+        for i in client.guilds:
+                client.tree.clear_commands(guild=i)
+
 client = myClient()
 
 # COMMANDS
@@ -111,8 +114,7 @@ async def sync_commands():
         return
 
     print("Syncing commands")
-    for i in client.guilds:
-        client.tree.clear_commands(guild=i)
+
     await client.tree.sync()
     
     path.write_text(current_hash)
@@ -122,8 +124,6 @@ async def server_commands(jstr: str):
 
     for i in command_list:
         client.tree.add_command(discord.app_commands.Command(name=i["name"], description=i["description"], callback=no_server_response), override=True)
-
-    print(client.tree.get_commands())
 
     await sync_commands()
 
