@@ -1,9 +1,12 @@
 import dotenv
 import os
 import asyncio
+import json
 from pathlib import Path
+import hashlib
 
 import shared.communication as comms
+import rpi.command as cmd
 
 import wakeonlan
 
@@ -18,7 +21,7 @@ class myClient(commands.Bot):
         self.serverConnected = False
     
     async def handle_tcp(self, message: str) -> int:
-        match message:
+        match message.split("#>")[0]:
             case "online":
                 self.serverConnected = True
                 print("Server announced online, switching to server")
@@ -27,6 +30,11 @@ class myClient(commands.Bot):
                 self.serverConnected = False
                 print("Server announced offline, switching to rpi")
                 return 0
+            case "cmdresp":
+                print("Server sent over commands")
+                await server_commands(message.split("#>")[1])
+                return 0
+                
         return 404
 
     @tasks.loop(seconds=30)
@@ -34,7 +42,6 @@ class myClient(commands.Bot):
         if not self.serverConnected:
             return
 
-        print("Pinging")
         if await self.tcp_server.tcp_send("ping", 10) == 0:
             return
 
@@ -47,10 +54,25 @@ class myClient(commands.Bot):
     
     async def setup_hook(self):
         self.tcp_server = comms.Server(os.getenv("SERVER_IP"), os.getenv("PORT"), self.handle_tcp)
+        await self.tree.clear_commands()
         await self.tcp_server.start_server()
         self.server_ping.start()
 
 client = myClient()
+
+# COMMANDS
+
+@client.tree.command(name="start", description="Zapaj serbel")
+async def start(interaction : discord.Interaction):
+    await interaction.response.defer(ephemeral=False)
+
+    res = await startServer(True)
+    if res == 0:
+        interaction.response.send_message("uspech")
+    else:
+        interaction.response.send_message("hiba")
+
+# SERVER PROCESSING
 
 async def wait_for_server() -> int:
     for i in range(10):
@@ -70,14 +92,37 @@ async def startServer(mc: bool) -> int:
 
     return 0
 
-@client.tree.command(name="start", description="Zapaj serbel")
-async def start(interaction : discord.Interaction):
-    await interaction.response.defer(ephemeral=False)
+# COMMAND PROCESSING
 
-    res = await startServer(True)
-    if res == 0:
-        interaction.response.send_message("uspech")
-    else:
-        interaction.response.send_message("hiba")
-    
+async def sync_commands():
+    local_data = [
+        {
+            "name": cmd.name,
+            "description": cmd.description,
+            "options": [opt.name for opt in getattr(cmd, "parameters", [])],
+        }
+        for cmd in sorted(client.tree.get_commands(), key=lambda c: c.name)
+    ]
+
+    current_hash = hashlib.sha256(
+        json.dumps(local_data, sort_keys=True).encode()
+    ).hexdigest()
+
+    path = Path(".synced_hash")
+    if path.exists and path.read_text().strip() == current_hash:
+        return
+
+    await client.tree.sync()
+    path.write_text(current_hash)
+
+async def server_commands(jstr: str):
+    command_list = json.loads(jstr)
+
+    for i in command_list:
+        client.tree.add_command(discord.app_commands.Command(name=i.name, description=i.description, callback=no_server_response), override=True)
+
+async def no_server_response(interaction: discord.Interaction):
+    if not client.serverConnected:
+        interaction.response.send_message("Najprv zapni server s /start aby si mohol pouzit tento komand")
+
 client.run(os.getenv("BOT_TOKEN"))

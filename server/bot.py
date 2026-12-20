@@ -1,8 +1,10 @@
 import dotenv
 import os
 import asyncio
+import json
 from pathlib import Path
 
+import server.command as cmd
 import shared.communication as comms
 
 import discord
@@ -16,8 +18,12 @@ class myClient(commands.Bot):
         self.serverConnected = False
     
     async def handle_tcp(self, message: str) -> int:
-        match message:
+        match message.split("#>")[0]:
             case "ping":
+                return 0
+            case "cmdreq":
+                print("RPI asked for commands")
+                await self.tcp_server.tcp_send(f"cmdresp#>{json.dumps(self.tree.get_commands())}\n")
                 return 0
         return 404
     
