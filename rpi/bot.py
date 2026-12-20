@@ -98,7 +98,6 @@ async def sync_commands():
         {
             "name": cmd.name,
             "description": cmd.description,
-            "options": [opt.name for opt in getattr(cmd, "parameters", [])],
         }
         for cmd in sorted(client.tree.get_commands(), key=lambda c: c.name)
     ]
@@ -121,12 +120,12 @@ async def server_commands(jstr: str):
     command_list = json.loads(jstr)
 
     for i in command_list:
-        client.tree.add_command(discord.app_commands.Command(name=i["name"], description=i["description"], options=i["options"], callback=no_server_response), override=True)
+        client.tree.add_command(discord.app_commands.Command(name=i["name"], description=i["description"], callback=no_server_response), override=True)
 
     await sync_commands()
 
-async def no_server_response(interaction: discord.Interaction):
-    if not client.serverConnected:
-        interaction.response.send_message("Najprv zapni server s /start aby si mohol pouzit tento komand")
+async def no_server_response(interaction: discord.Interaction, **kwargs):
+        if not client.serverConnected:
+            interaction.response.send_message("Najprv zapni server s /start aby si mohol pouzit tento komand")
 
 client.run(os.getenv("BOT_TOKEN"))

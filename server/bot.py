@@ -26,7 +26,6 @@ class myClient(commands.Bot):
                     {
                         "name": cmd.name,
                         "description": cmd.description,
-                        "options": [opt.name for opt in getattr(cmd, "parameters", [])],
                     }
                     for cmd in self.tree.get_commands()
                 ]
