@@ -124,7 +124,7 @@ async def server_commands(jstr: str):
 
     await sync_commands()
 
-async def no_server_response(interaction: discord.Interaction, **kwargs):
+async def no_server_response(interaction: discord.Interaction):
         if not client.serverConnected:
             interaction.response.send_message("Najprv zapni server s /start aby si mohol pouzit tento komand")
 
