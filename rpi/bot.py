@@ -115,7 +115,8 @@ async def sync_commands():
 
     print("Syncing commands")
 
-    await client.tree.sync()
+    res = await client.tree.sync()
+    print(res)
     
     path.write_text(current_hash)
 

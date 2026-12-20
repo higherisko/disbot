@@ -21,7 +21,7 @@ class Server():
             reply = ""
 
             if count == 0: return 0 # doesnt wait for response
-            while not reply.split("&&")[0]==message:
+            while not reply.split("&&")[0].split("#>")[0]==message.split("#>"):
                 data = await asyncio.wait_for(reader.read(1024), count)
                 reply = data.decode().strip()
                 count -= 1
@@ -39,7 +39,7 @@ class Server():
         message = data.decode().strip()
 
         if len(message.split("&&")) == 1:
-            writer.write(f"{message}&&{await self.tcp_handler(message)}\n".encode()) # sends back message with return code
+            writer.write(f"{message.split("#>")}&&{await self.tcp_handler(message)}\n".encode()) # sends back message with return code
         await writer.drain()
         writer.close()
         await writer.wait_closed()
