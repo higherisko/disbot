@@ -24,11 +24,12 @@ class myClient(commands.Bot):
         match message.split("#>")[0]:
             case "online":
                 self.serverConnected = True
-                print("Server announced online, switching to server")
+                print("Server announced online, asking for commands")
+                self.tcp_server.tcp_send("cmdreq", count=0)
                 return 0
             case "offline":
                 self.serverConnected = False
-                print("Server announced offline, switching to rpi")
+                print("Server announced offline")
                 return 0
             case "cmdresp":
                 print("Server sent over commands")
@@ -120,6 +121,8 @@ async def server_commands(jstr: str):
 
     for i in command_list:
         client.tree.add_command(discord.app_commands.Command(name=i.name, description=i.description, callback=no_server_response), override=True)
+
+    sync_commands()
 
 async def no_server_response(interaction: discord.Interaction):
     if not client.serverConnected:
