@@ -24,7 +24,7 @@ class myClient(commands.Bot):
             case "online":
                 self.serverConnected = True
                 print("Server announced online, asking for commands")
-                await self.tcp_server.tcp_send("cmdreq", count=0)
+                await self.tcp_server.tcp_send("cmdreq", 0)
                 return 0
             case "offline":
                 self.serverConnected = False
@@ -112,7 +112,7 @@ async def sync_commands():
         return
 
     for i in client.guilds:
-        await client.tree.clear_commands(guild=i)
+        client.tree.clear_commands(guild=i)
     
     await client.tree.sync()
     path.write_text(current_hash)

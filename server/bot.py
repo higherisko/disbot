@@ -22,7 +22,7 @@ class myClient(commands.Bot):
                 return 0
             case "cmdreq":
                 print("RPI asked for commands")
-                await self.tcp_server.tcp_send(f"cmdresp#>{json.dumps(self.tree.get_commands())}\n")
+                await self.tcp_server.tcp_send(f"cmdresp#>{json.dumps(self.tree.get_commands())}\n", 0)
                 return 0
         return 404
     
