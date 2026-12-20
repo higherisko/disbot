@@ -120,6 +120,7 @@ async def sync_commands():
 async def server_commands(jstr: str):
     command_list = json.loads(jstr)
 
+    print(command_list)
     for i in command_list:
         client.tree.add_command(discord.app_commands.Command(name=i.name, description=i.description, callback=no_server_response), override=True)
 
