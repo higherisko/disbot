@@ -6,7 +6,6 @@ from pathlib import Path
 import hashlib
 
 import shared.communication as comms
-import rpi.command as cmd
 
 import wakeonlan
 

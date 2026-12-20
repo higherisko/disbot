@@ -4,7 +4,6 @@ import asyncio
 import json
 from pathlib import Path
 
-import server.command as cmd
 import shared.communication as comms
 
 import discord
