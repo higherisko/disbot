@@ -36,4 +36,8 @@ class myClient(commands.Bot):
 
 client = myClient()
 
+@client.tree.command(name="ping", description="pong")
+async def ping(interaction: discord.Interaction):
+    interaction.response.send_message("pong")
+
 client.run(os.getenv("BOT_TOKEN"))

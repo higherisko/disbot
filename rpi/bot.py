@@ -113,8 +113,8 @@ async def sync_commands():
 
     for i in client.guilds:
         client.tree.clear_commands(guild=i)
+        await client.tree.sync(guild=i)
     
-    await client.tree.sync()
     path.write_text(current_hash)
 
 async def server_commands(jstr: str):
