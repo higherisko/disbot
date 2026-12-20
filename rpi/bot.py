@@ -24,7 +24,7 @@ class myClient(commands.Bot):
             case "online":
                 self.serverConnected = True
                 print("Server announced online, asking for commands")
-                self.tcp_server.tcp_send("cmdreq", count=0)
+                await self.tcp_server.tcp_send("cmdreq", count=0)
                 return 0
             case "offline":
                 self.serverConnected = False
