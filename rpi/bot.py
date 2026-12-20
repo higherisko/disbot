@@ -115,8 +115,6 @@ async def sync_commands():
 
     print("Syncing commands")
 
-    for i in client.tree.get_commands():
-        print(i.name + i.description)
     await client.tree.sync()
     
     path.write_text(current_hash)
@@ -125,7 +123,7 @@ async def server_commands(jstr: str):
     command_list = json.loads(jstr)
 
     for i in command_list:
-        client.tree.add_command(discord.app_commands.Command(name=i["name"], description=i["description"], callback=no_server_response), override=True)
+        client.tree.add_command(discord.app_commands.Command(name=i["name"], description=i["description"], callback=no_server_response))
 
     await sync_commands()
 
