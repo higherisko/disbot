@@ -38,8 +38,9 @@ class myClient(commands.Bot):
         await self.tcp_server.start_server()
         await self.tcp_server.tcp_send("online")
 
-    async def on_close(self):
+    async def close(self):
         await self.tcp_server.tcp_send("offline")
+        await super().close()
 
 client = myClient()
 

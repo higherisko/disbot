@@ -62,6 +62,8 @@ class myClient(commands.Bot):
 
 client = myClient()
 
+nacitavam_emoji = client.get_emoji(1584134284376015011)
+
 # COMMANDS
 
 @client.tree.command(name="start", description="Zapaj serbel")
