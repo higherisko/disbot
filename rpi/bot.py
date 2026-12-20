@@ -54,7 +54,6 @@ class myClient(commands.Bot):
     
     async def setup_hook(self):
         self.tcp_server = comms.Server(os.getenv("SERVER_IP"), os.getenv("PORT"), self.handle_tcp)
-        await self.tree.clear_commands()
         await self.tcp_server.start_server()
         self.server_ping.start()
 
@@ -112,6 +111,9 @@ async def sync_commands():
     if path.exists and path.read_text().strip() == current_hash:
         return
 
+    for i in client.guilds:
+        await client.tree.clear_commands(guild=i)
+    
     await client.tree.sync()
     path.write_text(current_hash)
 
