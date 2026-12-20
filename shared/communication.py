@@ -39,7 +39,7 @@ class Server():
         message = data.decode().strip()
 
         if len(message.split("&&")) == 1:
-            writer.write(f"{message.split("#>")}&&{await self.tcp_handler(message)}\n".encode()) # sends back message with return code
+            writer.write(f"{message.split("#>")[0]}&&{await self.tcp_handler(message)}\n".encode()) # sends back message with return code
         await writer.drain()
         writer.close()
         await writer.wait_closed()
