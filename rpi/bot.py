@@ -67,9 +67,9 @@ async def start(interaction : discord.Interaction):
 
     res = await startServer(True)
     if res == 0:
-        interaction.response.send_message("uspech")
+        await interaction.response.send_message("uspech")
     else:
-        interaction.response.send_message("hiba")
+        await interaction.response.send_message("hiba")
 
 # SERVER PROCESSING
 
@@ -123,7 +123,7 @@ async def server_commands(jstr: str):
     for i in command_list:
         client.tree.add_command(discord.app_commands.Command(name=i.name, description=i.description, callback=no_server_response), override=True)
 
-    sync_commands()
+    await sync_commands()
 
 async def no_server_response(interaction: discord.Interaction):
     if not client.serverConnected:
