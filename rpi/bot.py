@@ -70,9 +70,9 @@ async def start(interaction : discord.Interaction):
 
     res = await startServer(True)
     if res == 0:
-        await interaction.response.send_message("uspech")
+        await interaction.followup.send("uspech")
     else:
-        await interaction.response.send_message("hiba")
+        await interaction.followup.send("hiba")
 
 # SERVER PROCESSING
 
@@ -90,7 +90,7 @@ async def startServer(mc: bool) -> int:
             return 111
 
     if mc:
-        return await client.tcp_send("startmc")
+        return await client.tcp_server.tcp_send("startmc")
 
     return 0
 
@@ -110,7 +110,7 @@ async def sync_commands():
     ).hexdigest()
 
     path = Path(".synced_hash")
-    if path.exists and path.read_text().strip() == current_hash:
+    if path.exists() and path.read_text().strip() == current_hash:
         return
 
     print("Syncing commands")
@@ -123,12 +123,12 @@ async def server_commands(jstr: str):
     command_list = json.loads(jstr)
 
     for i in command_list:
-        client.tree.add_command(discord.app_commands.Command(name=i["name"], description=i["description"], callback=no_server_response))
+        client.tree.add_command(discord.app_commands.Command(name=i["name"], description=i["description"], callback=no_server_response), override=True)
 
     await sync_commands()
 
 async def no_server_response(interaction: discord.Interaction):
         if not client.serverConnected:
-            interaction.response.send_message("Najprv zapni server s /start aby si mohol pouzit tento komand")
+            await interaction.response.send_message("Najprv zapni server s /start aby si mohol pouzit tento komand")
 
 client.run(os.getenv("BOT_TOKEN"))
