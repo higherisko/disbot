@@ -110,9 +110,10 @@ async def sync_commands():
     if path.exists and path.read_text().strip() == current_hash:
         return
 
+    print("Syncing commands")
     for i in client.guilds:
         client.tree.clear_commands(guild=i)
-        await client.tree.sync(guild=i)
+    await client.tree.sync()
     
     path.write_text(current_hash)
 
