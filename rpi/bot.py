@@ -122,6 +122,8 @@ async def server_commands(jstr: str):
     for i in command_list:
         client.tree.add_command(discord.app_commands.Command(name=i["name"], description=i["description"], callback=no_server_response), override=True)
 
+    print(client.tree.get_commands())
+
     await sync_commands()
 
 async def no_server_response(interaction: discord.Interaction):
