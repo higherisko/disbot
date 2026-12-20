@@ -21,7 +21,7 @@ class Server():
             reply = ""
 
             if count == 0: return 0 # doesnt wait for response
-            while not reply.split("&&")[0].split("#>")[0]==message.split("#>"):
+            while not reply.split("&&")[0].split("#>")[0]==message.split("#>")[0]:
                 data = await asyncio.wait_for(reader.read(1024), count)
                 reply = data.decode().strip()
                 count -= 1
