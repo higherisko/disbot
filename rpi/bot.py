@@ -69,8 +69,12 @@ nacitavam_emoji = client.get_emoji(1584134284376015011)
 
 @client.tree.command(name="start", description="Zapaj serbel")
 async def start(interaction : discord.Interaction):
+    await interaction.response.defer(True)
+
     if client.serverConnected:
-        await interaction.response.send_message("Servera uži jest zaaplikovany.", ephemeral=True)
+        await interaction.followup.send("<a:nacitavam:1584134284376015011> Šerbel aktivovany, prevzdavam mu kontrolu nad tymto rámusom.")
+        if await client.tcp_server.tcp_send(f"startcmd#>{msg.channel.id}|{msg.id}") != 0:
+                await msg.edit(content="😡 Zas musí byť špeciálny ten kokot nejde no")
         return
     
     msg: discord.Message = await interaction.followup.send("<a:nacitavam:1584134284376015011> pindžújem serveru")
@@ -118,8 +122,7 @@ async def sync_commands():
 
     print("Syncing commands")
 
-    res = await client.tree.sync()
-    print(res)
+    await client.tree.sync()
     
     path.write_text(current_hash)
 
