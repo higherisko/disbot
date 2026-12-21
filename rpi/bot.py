@@ -69,7 +69,7 @@ nacitavam_emoji = client.get_emoji(1584134284376015011)
 
 @client.tree.command(name="start", description="Zapaj serbel")
 async def start(interaction : discord.Interaction):
-    await interaction.response.defer(True)
+    await interaction.response.defer()
 
     if client.serverConnected:
         await interaction.followup.send("<a:nacitavam:1584134284376015011> Šerbel aktivovany, prevzdavam mu kontrolu nad tymto rámusom.")
