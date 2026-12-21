@@ -73,7 +73,7 @@ async def start(interaction : discord.Interaction):
     msg: discord.Message = await interaction.followup.send("<a:nacitavam:1584134284376015011>")
 
     if client.serverConnected:
-        await interaction.followup.send("<a:nacitavam:1584134284376015011> Šerbel aktivovany, prevzdavam mu kontrolu nad tymto rámusom.")
+        await msg.edit(content="<a:nacitavam:1584134284376015011> Šerbel aktivovany, prevzdavam mu kontrolu nad tymto rámusom.")
         if await client.tcp_server.tcp_send(f"startcmd#>{msg.channel.id}|{msg.id}") != 0:
                 await msg.edit(content="😡 Zas musí byť špeciálny ten kokot nejde no")
         return
