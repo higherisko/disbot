@@ -70,6 +70,7 @@ nacitavam_emoji = client.get_emoji(1584134284376015011)
 @client.tree.command(name="start", description="Zapaj serbel")
 async def start(interaction : discord.Interaction):
     await interaction.response.defer()
+    msg: discord.Message = await interaction.followup.send("<a:nacitavam:1584134284376015011>")
 
     if client.serverConnected:
         await interaction.followup.send("<a:nacitavam:1584134284376015011> Šerbel aktivovany, prevzdavam mu kontrolu nad tymto rámusom.")
@@ -77,7 +78,7 @@ async def start(interaction : discord.Interaction):
                 await msg.edit(content="😡 Zas musí byť špeciálny ten kokot nejde no")
         return
     
-    msg: discord.Message = await interaction.followup.send("<a:nacitavam:1584134284376015011> pindžújem serveru")
+    await msg.edit(content="<a:nacitavam:1584134284376015011> pindžújem serveru")
 
     if subprocess.run(["ping","-c","1",os.getenv("SERVER_IP")], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode != 0:
         await msg.edit(content="<a:nacitavam:1584134284376015011> servera zaaplikovany, nuži bot nije, okúsim ho..")
