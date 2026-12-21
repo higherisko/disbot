@@ -38,8 +38,10 @@ class Server():
         data = await reader.read(1024)
         message = data.decode().strip()
 
+        handle = await self.tcp_handler(message)
         if len(message.split("&&")) == 1:
-            writer.write(f"{message.split("#>")[0]}&&{await self.tcp_handler(message)}\n".encode()) # sends back message with return code
-        await writer.drain()
+            writer.write(f"{message.split("#>")[0]}&&{handle}\n".encode()) # sends back message with return code
+        if handle != -1:
+            await writer.drain()
         writer.close()
         await writer.wait_closed()

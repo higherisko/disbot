@@ -8,6 +8,7 @@ import hashlib
 import shared.communication as comms
 
 import wakeonlan
+import subprocess
 
 import discord
 from discord.ext import commands, tasks
@@ -29,7 +30,7 @@ class myClient(commands.Bot):
             case "offline":
                 self.serverConnected = False
                 print("Server announced offline")
-                return 0
+                return -1
             case "cmdresp":
                 print("Server sent over commands")
                 await server_commands(message.split("#>")[1])
@@ -68,33 +69,33 @@ nacitavam_emoji = client.get_emoji(1584134284376015011)
 
 @client.tree.command(name="start", description="Zapaj serbel")
 async def start(interaction : discord.Interaction):
-    await interaction.response.defer(ephemeral=False)
+    if client.serverConnected:
+        await interaction.response.send_message("Servera uži jest zaaplikovany.", ephemeral=True)
+        return
+    
+    msg: discord.Message = await interaction.followup.send("<a:nacitavam:1584134284376015011> pindžújem serveru")
 
-    res = await startServer(True)
-    if res == 0:
-        await interaction.followup.send("uspech")
-    else:
-        await interaction.followup.send("hiba")
+    if subprocess.run(["ping","-c","1",os.getenv("SERVER_IP")], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode != 0:
+        await msg.edit(content="<a:nacitavam:1584134284376015011> servera zaaplikovany, nuži bot nije, okúsim ho..")
+        await client.tcp_server.tcp_send("askonline")
+        if await wait_for_server(5) != 0:
+            await msg.edit(content="😡 Asi sa pokazel skript kontaktujte vila ja na to nervy nemam uš")
+            return
+        await msg.edit(content="<a:nacitavam:1584134284376015011> Šerbel aktivovany, prevzdavam mu kontrolu nad tymto rámusom.")
+
+    if await client.tcp_server.tcp_send(f"startcmd#>{msg.channel.id}|{msg.id}") != 0:
+        await msg.edit(content="😡 Zas musí byť špeciálny ten kokot nejde no")
+        
+
 
 # SERVER PROCESSING
 
-async def wait_for_server() -> int:
-    for i in range(10):
+async def wait_for_server(sec) -> int:
+    for i in range(sec/5):
         if client.serverConnected:
             return 0
-        await asyncio.sleep(10)
+        await asyncio.sleep(5)
     return 1
-
-async def startServer(mc: bool) -> int:
-    if not client.serverConnected:
-        wakeonlan.wake(os.getenv("SERVER_MAC"))
-        if await wait_for_server() == 1:
-            return 111
-
-    if mc:
-        return await client.tcp_server.tcp_send("startmc")
-
-    return 0
 
 # COMMAND PROCESSING
 
